@@ -7,3 +7,4 @@ xcuserdata/
 *.dmg
 *.xcscmblueprint
 *.xccheckout
+Config/Secrets.xcconfig
