@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/bencolson/Broken-Thumbs/releases/latest"><img src="https://img.shields.io/github/v/release/bencolson/Broken-Thumbs?label=Release" alt="Latest Release" /></a>
     <a href="https://github.com/bencolson/Broken-Thumbs/releases"><img src="https://img.shields.io/github/downloads/bencolson/Broken-Thumbs/total?label=Downloads" alt="Downloads" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/bencolson/Broken-Thumbs?label=License" alt="License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/bencolson/Broken-Thumbs?label=License&color=blue" alt="License" /></a>
     <img src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple" alt="macOS 14+" />
   </p>
   <p>
