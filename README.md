@@ -1,6 +1,17 @@
-# Broken Thumbs
-
-A macOS utility for repairing orphaned duplicate entries and broken folder links in Capture One Session databases (`.cosessiondb`).
+<div align="center">
+  <img src="docs/icon.png" alt="Broken Thumbs app icon" width="128" />
+  <h1>Broken Thumbs</h1>
+  <p>A macOS utility for repairing orphaned duplicate entries and broken folder links in Capture One Session databases (<code>.cosessiondb</code>).</p>
+  <p>
+    <a href="https://github.com/bencolson/Broken-Thumbs/releases/latest"><img src="https://img.shields.io/github/v/release/bencolson/Broken-Thumbs?label=Release" alt="Latest Release" /></a>
+    <a href="https://github.com/bencolson/Broken-Thumbs/releases"><img src="https://img.shields.io/github/downloads/bencolson/Broken-Thumbs/total?label=Downloads" alt="Downloads" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/bencolson/Broken-Thumbs?label=License" alt="License" /></a>
+    <img src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple" alt="macOS 14+" />
+  </p>
+  <p>
+    <img src="docs/screenshot.png" alt="Broken Thumbs screenshot" width="460" />
+  </p>
+</div>
 
 Target platform: macOS 14+ (Apple Silicon and Intel). Validated against Capture One Session schema `160800` (Capture One 16.8.x). Capture One Catalogs (`.cocatalogdb`) are not supported.
 
