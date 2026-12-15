@@ -123,4 +123,4 @@ xcodebuild -project Broken-Thumbs.xcodeproj -target "Broken Thumbs" -configurati
 
 ## License
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for the full text.
+Licensed under the MIT License. See [LICENSE](LICENSE) for the full text.
