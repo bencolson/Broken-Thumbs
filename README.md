@@ -1,7 +1,9 @@
 <div align="center">
   <img src="docs/icon.png" alt="Broken Thumbs app icon" width="128" />
   <h1>Broken Thumbs</h1>
-  <p>A macOS utility for repairing orphaned duplicate entries and broken folder links in Capture One Session databases (<code>.cosessiondb</code>).</p>
+  <p>A macOS utility for repairing Capture One sessions filled with orphaned references to relocated/renamed/removed images. "The selected image is either unavailable, in an unsupported format or corrupted". Fixing a bug present in Capture One since ~2012?</p>
+  <p>Drop your cosessiondb file on Broken Thumbs, it will backup the session DB, and delete references to images that are no longer inside your session directories. It does not touch <em>any</em> Capture/Selects/Output/Trash files themselves – the only file edited is the <code>.cosessiondb</code>.</p>
+  <p>Upon reopening the session, Capture One may ask you to verify &amp; repair the session – this is normal.</p>
   <p>
     <a href="https://github.com/bencolson/Broken-Thumbs/releases/latest"><img src="https://img.shields.io/github/v/release/bencolson/Broken-Thumbs?label=Release" alt="Latest Release" /></a>
     <a href="https://github.com/bencolson/Broken-Thumbs/releases"><img src="https://img.shields.io/github/downloads/bencolson/Broken-Thumbs/total?label=Downloads" alt="Downloads" /></a>
