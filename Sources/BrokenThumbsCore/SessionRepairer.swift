@@ -102,6 +102,10 @@ public struct SessionRepairer: Sendable {
                     _ = try deleteByInClause(conn: conn, table: "ZRETOUCHINGLAYER", column: "ZVARIANT", ids: oldVariantPKs)
                 }
 
+                if existingTables.contains("ZPROCESSHISTORY") {
+                    _ = try deleteByInClause(conn: conn, table: "ZPROCESSHISTORY", column: "ZVARIANT", ids: oldVariantPKs)
+                }
+
                 if existingTables.contains("ZSELECTEDVARIANTS") {
                     _ = try deleteByInClause(conn: conn, table: "ZSELECTEDVARIANTS", column: "ZSELECTEDVARIANTS", ids: oldVariantPKs)
                     _ = try deleteByInClause(conn: conn, table: "ZSELECTEDVARIANTS", column: "ZSELECTEDINCOLLECTIONS", ids: safeStaleCollectionPKs)

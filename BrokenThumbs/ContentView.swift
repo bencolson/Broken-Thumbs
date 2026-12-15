@@ -5,6 +5,7 @@ struct ContentView: View {
     @Bindable var viewModel: BrokenThumbsViewModel
     @State private var isDropTargeted = false
     @State private var isFolderListExpanded = false
+    @State private var isConflictListExpanded = false
 
     var body: some View {
         Group {
@@ -132,6 +133,7 @@ struct ContentView: View {
                 Spacer()
                 Button {
                     isFolderListExpanded = false
+                    isConflictListExpanded = false
                     viewModel.reset()
                 } label: {
                     Image(systemName: "xmark.circle.fill")
@@ -190,16 +192,33 @@ struct ContentView: View {
                         }
                     }
 
-                    // Conflict note
+                    // Conflict note with expandable details
                     if !report.conflicts.isEmpty {
-                        HStack(alignment: .top, spacing: 6) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                                .font(.caption)
-                                .padding(.top, 1)
-                            Text("\(report.conflicts.count.formatted()) \(report.conflicts.count == 1 ? "image has" : "images have") unique edits or albums and will be skipped.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                        DisclosureGroup(isExpanded: $isConflictListExpanded) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                ForEach(report.conflicts) { conflict in
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(conflict.filename)
+                                            .font(.caption.weight(.medium))
+                                            .lineLimit(1)
+                                            .truncationMode(.middle)
+                                        Text(conflict.reasons.joined(separator: " · "))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                            .padding(.top, 4)
+                        } label: {
+                            HStack(alignment: .top, spacing: 6) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.orange)
+                                    .font(.caption)
+                                    .padding(.top, 1)
+                                Text("\(report.conflicts.count.formatted()) \(report.conflicts.count == 1 ? "image has" : "images have") unique edits or albums and will be skipped.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
 

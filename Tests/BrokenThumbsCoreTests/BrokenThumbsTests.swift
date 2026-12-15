@@ -564,4 +564,48 @@ struct BrokenThumbsTests {
         #expect(receipt.orphansRemoved == 1)
         #expect(receipt.integrityOK)
     }
+
+    @Test("9. Matching ZPROCESSHISTORY on both copies is pruned safely; unique old ZPROCESSHISTORY is Conflict")
+    func processHistoryComparison() throws {
+        let fixture = try SessionFixture(name: "ProcessHistorySession")
+        defer { fixture.cleanup() }
+
+        try fixture.createDiskFile(relativeFolder: "Capture/New", filename: "EXPORTED_BOTH.CR3")
+        try fixture.createDiskFile(relativeFolder: "Capture/New", filename: "EXPORTED_OLD_ONLY.CR3")
+
+        try fixture.withDB { conn in
+            try fixture.addLocation(conn, pk: 1, relativePath: "Capture/Old")
+            try fixture.addLocation(conn, pk: 2, relativePath: "Capture/New")
+
+            // Pair 1: Both old & new have 1 ZPROCESSHISTORY row -> safe to prune
+            try fixture.addImageWithVariant(conn, imagePK: 1, variantPK: 1, filename: "EXPORTED_BOTH.CR3", imageUUID: "U1", variantUUID: "V1", locationPK: 1)
+            try fixture.addImageWithVariant(conn, imagePK: 2, variantPK: 2, filename: "EXPORTED_BOTH.CR3", imageUUID: "U1", variantUUID: "V2", locationPK: 2)
+            try conn.execute("INSERT INTO ZPROCESSHISTORY (Z_PK, ZVARIANT) VALUES (1, 1)")
+            try conn.execute("INSERT INTO ZPROCESSHISTORY (Z_PK, ZVARIANT) VALUES (2, 2)")
+
+            // Pair 2: Only old has ZPROCESSHISTORY -> conflict
+            try fixture.addImageWithVariant(conn, imagePK: 3, variantPK: 3, filename: "EXPORTED_OLD_ONLY.CR3", imageUUID: "U2", variantUUID: "V3", locationPK: 1)
+            try fixture.addImageWithVariant(conn, imagePK: 4, variantPK: 4, filename: "EXPORTED_OLD_ONLY.CR3", imageUUID: "U2", variantUUID: "V4", locationPK: 2)
+            try conn.execute("INSERT INTO ZPROCESSHISTORY (Z_PK, ZVARIANT) VALUES (3, 3)")
+        }
+
+        let report = try SessionInspector().audit(url: fixture.dbURL)
+        #expect(report.safeOrphans.count == 1)
+        #expect(report.safeOrphans[0].filename == "EXPORTED_BOTH.CR3")
+        #expect(report.conflicts.count == 1)
+        #expect(report.conflicts[0].filename == "EXPORTED_OLD_ONLY.CR3")
+
+        let repairer = SessionRepairer(backupManager: BackupManager(backupRootURL: fixture.backupRootURL))
+        let receipt = try repairer.repair(report: report)
+        #expect(receipt.orphansRemoved == 1)
+        #expect(receipt.integrityOK)
+
+        // Live variant 2's ZPROCESSHISTORY preserved; pruned variant 1's removed
+        try fixture.withDB { conn in
+            let remainingForV1 = try conn.scalarInt64("SELECT COUNT(*) FROM ZPROCESSHISTORY WHERE ZVARIANT = 1")
+            let remainingForV2 = try conn.scalarInt64("SELECT COUNT(*) FROM ZPROCESSHISTORY WHERE ZVARIANT = 2")
+            #expect(remainingForV1 == 0)
+            #expect(remainingForV2 == 1)
+        }
+    }
 }

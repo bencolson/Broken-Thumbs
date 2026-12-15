@@ -520,8 +520,9 @@ public struct SessionInspector: Sendable {
                         }
                     }
                     let oProc = processHistoryCounts[ov.pk] ?? 0
-                    if oProc > 0 {
-                        reasons.append("Has process history (\(oProc) entry)")
+                    let nProc = processHistoryCounts[nv.pk] ?? 0
+                    if oProc > nProc {
+                        reasons.append("Has unique process history (\(oProc) vs \(nProc))")
                     }
                 }
             }
