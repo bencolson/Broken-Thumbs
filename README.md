@@ -30,6 +30,10 @@ As a result, Smart Albums such as **All Images** or **Five Stars** show every mo
 1. A working entry pointing to the file at its current path.
 2. An orphaned entry pointing to the old path that displays **"Selected image is unavailable"**.
 
+<p align="center">
+  <img src="docs/c1-orphans.jpg" alt="Capture One Smart Album showing alternating orphaned unavailable thumbnails and live duplicates" width="560" />
+</p>
+
 If the folder was moved and has not yet been reopened in Capture One, the database instead holds a single broken link pointing to the old path.
 
 ### What Broken Thumbs does
