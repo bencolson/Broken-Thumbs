@@ -19,8 +19,8 @@ struct ContentView: View {
                 repairingView(report: report, progress: progress)
             case .done(let report, let receipt):
                 doneView(report: report, receipt: receipt)
-            case .error(let message):
-                errorView(message: message)
+            case .error(let report):
+                errorView(report: report)
             }
         }
         .frame(width: 420, height: 360)
@@ -411,7 +411,7 @@ struct ContentView: View {
 
     // MARK: - Error
 
-    private func errorView(message: String) -> some View {
+    private func errorView(report: BrokenThumbsViewModel.DiagnosticReport) -> some View {
         VStack(spacing: 12) {
             Spacer()
             Image(systemName: "exclamationmark.triangle.fill")
@@ -419,18 +419,38 @@ struct ContentView: View {
                 .foregroundStyle(.orange)
             Text("Unable to Process Session")
                 .font(.headline)
-            Text(message)
+            Text(report.message)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 340)
             Spacer()
-            Button("Try Again") {
-                viewModel.reset()
+            Divider()
+            HStack {
+                Menu("Send Error Log…") {
+                    Button("Open GitHub Issue…") {
+                        viewModel.openGitHubIssue(for: report)
+                    }
+                    Button("Email Developer…") {
+                        viewModel.emailDeveloper(for: report)
+                    }
+                    Divider()
+                    Button("Copy Log to Clipboard") {
+                        viewModel.copyDiagnosticLog(for: report)
+                    }
+                }
+                .fixedSize()
+
+                Spacer()
+
+                Button("Try Again") {
+                    viewModel.reset()
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
             }
-            .buttonStyle(.borderedProminent)
         }
-        .padding(20)
+        .padding(16)
     }
 
     // MARK: - Helpers
