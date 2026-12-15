@@ -537,4 +537,31 @@ struct BrokenThumbsTests {
         let afterHash = try fixture.sha256OfDatabase()
         #expect(beforeHash == afterHash)
     }
+
+    @Test("8. Pre-existing dangling ZRETOUCHINGLAYER rows left by Capture One do not block repair")
+    func preExistingForeignKeyViolationsAllowed() throws {
+        let fixture = try SessionFixture(name: "PreExistingFKSession")
+        defer { fixture.cleanup() }
+
+        try fixture.createDiskFile(relativeFolder: "Capture/New", filename: "PORTRAIT.CR3")
+        try fixture.withDB { conn in
+            try fixture.addLocation(conn, pk: 1, relativePath: "Capture/Old")
+            try fixture.addLocation(conn, pk: 2, relativePath: "Capture/New")
+            try fixture.addImageWithVariant(conn, imagePK: 1, variantPK: 1, filename: "PORTRAIT.CR3", imageUUID: "U1", variantUUID: "V1", locationPK: 1)
+            try fixture.addImageWithVariant(conn, imagePK: 2, variantPK: 2, filename: "PORTRAIT.CR3", imageUUID: "U1", variantUUID: "V2", locationPK: 2)
+
+            // Simulate Capture One 16.9.x leaving a dangling ZRETOUCHINGLAYER pointing to a non-existent ZVARIANT (PK 9999)
+            try conn.execute("PRAGMA foreign_keys = OFF;")
+            try conn.execute("INSERT INTO ZRETOUCHINGLAYER (Z_PK, ZVARIANT) VALUES (1, 9999)")
+            try conn.execute("PRAGMA foreign_keys = ON;")
+        }
+
+        let report = try SessionInspector().audit(url: fixture.dbURL)
+        #expect(report.safeOrphans.count == 1)
+
+        let repairer = SessionRepairer(backupManager: BackupManager(backupRootURL: fixture.backupRootURL))
+        let receipt = try repairer.repair(report: report)
+        #expect(receipt.orphansRemoved == 1)
+        #expect(receipt.integrityOK)
+    }
 }

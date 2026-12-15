@@ -55,6 +55,10 @@ public struct SessionRepairer: Sendable {
         try conn.execute("PRAGMA foreign_keys = ON;")
         try conn.execute("BEGIN IMMEDIATE;")
 
+        // Baseline any pre-existing FK violations left by Capture One itself (e.g. dangling ZRETOUCHINGLAYER rows in C1 16.9.x)
+        // so we strictly verify Broken Thumbs introduces 0 new violations without failing on pre-existing C1 quirks.
+        let baselineFKViolations = Set(try readForeignKeyViolations(conn: conn))
+
         do {
             // A. Prune Safe Orphans
             if !orphansToPrune.isEmpty {
@@ -168,14 +172,17 @@ public struct SessionRepairer: Sendable {
                 locationsRemoved = try deleteUnusedLocations(conn: conn, candidateLocationPKs: candidateStaleLocations)
             }
 
-            // D. Verify foreign key integrity before committing
+            // D. Verify zero NEW foreign key violations were introduced before committing
             onProgress?(RepairProgress(fractionCompleted: 0.70, message: "Checking foreign key constraints…"))
-            let fkViolations = try conn.query("PRAGMA foreign_key_check;")
-            if !fkViolations.isEmpty {
-                let sample = fkViolations.prefix(3).map { row in
-                    "\(row.string("table") ?? "?")(rowid \(row.int64("rowid") ?? 0)) -> \(row.string("parent") ?? "?")"
-                }.joined(separator: "; ")
-                throw BrokenThumbsError.foreignKeyViolation(count: fkViolations.count, details: sample)
+            let afterFKViolations = Set(try readForeignKeyViolations(conn: conn))
+            let newFKViolations = afterFKViolations.subtracting(baselineFKViolations)
+            if !newFKViolations.isEmpty {
+                let sample = newFKViolations
+                    .sorted { ($0.table, $0.rowid) < ($1.table, $1.rowid) }
+                    .prefix(3)
+                    .map { "\($0.table)(rowid \($0.rowid)) -> \($0.parent)" }
+                    .joined(separator: "; ")
+                throw BrokenThumbsError.foreignKeyViolation(count: newFKViolations.count, details: sample)
             }
 
             try conn.execute("COMMIT;")
@@ -230,6 +237,24 @@ public struct SessionRepairer: Sendable {
     }
 
     // MARK: - Internal Helpers
+
+    private struct ForeignKeyViolation: Hashable {
+        let table: String
+        let rowid: Int64
+        let parent: String
+        let fkid: Int64
+    }
+
+    private func readForeignKeyViolations(conn: SQLiteConnection) throws -> [ForeignKeyViolation] {
+        try conn.query("PRAGMA foreign_key_check;").map { row in
+            ForeignKeyViolation(
+                table: row.string("table") ?? "?",
+                rowid: row.int64("rowid") ?? 0,
+                parent: row.string("parent") ?? "?",
+                fkid: row.int64("fkid") ?? 0
+            )
+        }
+    }
 
     private func repairActionMessage(orphans: Int, relinks: Int) -> String {
         if orphans > 0 && relinks > 0 {
